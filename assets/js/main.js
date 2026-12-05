@@ -223,6 +223,31 @@
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
   }
 
+  /* ---------- Before / after sliders ---------- */
+  $$('[data-compare]').forEach((box) => {
+    const range = $('input[type="range"]', box);
+    if (!range) return;
+    const paint = () => box.style.setProperty('--pos', range.value + '%');
+    range.addEventListener('input', paint);
+    paint();
+  });
+  // Buttons that load another before/after pair into a slider.
+  $$('[data-compare-pick]').forEach((btn) => btn.addEventListener('click', () => {
+    const box = $(btn.dataset.comparePick);
+    if (!box) return;
+    [['.compare-before', btn.dataset.before, btn.dataset.altBefore], ['.compare-after', btn.dataset.after, btn.dataset.altAfter]]
+      .forEach(([sel, src, alt]) => {
+        const el = $(sel, box);
+        el.removeAttribute('srcset');
+        el.src = src;
+        el.alt = alt || '';
+      });
+    const range = $('input[type="range"]', box);
+    range.value = 50;
+    box.style.setProperty('--pos', '50%');
+    $$(`[data-compare-pick="${btn.dataset.comparePick}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  }));
+
   /* ---------- Tabs (service groups) ---------- */
   const showTab = (group, name) => {
     $$('[data-tab]', group).forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
